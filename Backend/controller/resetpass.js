@@ -1,0 +1,96 @@
+
+const User = require("../modules/User");
+const bcrypt = require("bcrypt");
+const fetch = require("node-fetch");
+require("dotenv").config();
+
+exports.sendResetOtp = async (req, res) => {
+  const { email } = req.body;
+  if (!email)
+    return res
+      .status(400)
+      .json({ success: false, message: "Please enter an email address" });
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user)
+      return res
+        .status(404)
+        .json({ success: false, message: "User does not exist" });
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    user.resetOtp = otp;
+    user.resetOtpExpiredAt = Date.now() + 5 * 60 * 1000;
+    await user.save();
+
+    await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "api-key": process.env.BREVO_API_KEY,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: "Airkart", email: process.env.SENDER_EMAIL },
+        to: [{ email: user.email }],
+        subject: "Your Reset Password Verification Code",
+        textContent: `Your password reset OTP is: ${otp}. It will expire in 5 minutes.`,
+      }),
+    });
+
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message: `OTP sent successfully to ${user.email}`,
+      });
+  } catch (error) {
+    console.error("Send Reset OTP Error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to send reset OTP" });
+  }
+};
+
+exports.resetPass = async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+  if (!email || !otp || !newPassword)
+    return res
+      .status(400)
+      .json({ success: false, message: "Please fill in all details" });
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user)
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+
+    if (!user.resetOtp || user.resetOtp !== otp)
+      return res.status(400).json({ success: false, message: "Invalid OTP" });
+    if (user.resetOtpExpiredAt < Date.now())
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message: "OTP has expired, please request a new one",
+        });
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.resetOtp = "";
+    user.resetOtpExpiredAt = 0;
+    await user.save();
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Password has been reset successfully" });
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message: "Something went wrong while resetting password",
+      });
+  }
+};
