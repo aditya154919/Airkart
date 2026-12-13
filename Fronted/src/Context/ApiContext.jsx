@@ -28,16 +28,10 @@ export const FlightProvider = ({ children }) => {
 
     try {
       setLoading(true);
-      // const response = await fetch(
-      //   `http://localhost:5000/api/flights?from=${from}&to=${to}&outbound_date=${date}&return_date=${returnDate || ""}`
-      // );
-
       const response = await fetch(
-        `https://airkart-backend.onrender.com/api/flights?from=${from}&to=${to}&outbound_date=${date}&return_date=${
-          returnDate || ""}`
+        `/api/flights?from=${from}&to=${to}&outbound_date=${date}&return_date=${returnDate || ""}`,
       );
 
-      
       // console.log(response)
 
       if (!response.ok) {
@@ -46,13 +40,13 @@ export const FlightProvider = ({ children }) => {
 
       const result = await response.json();
       setFlights(
-        result.other_flights || result.best_flights || result.airports || []
-      ); 
+        result.other_flights || result.best_flights || result.airports || [],
+      );
       setCity(result.airports);
       console.log("Fetch citys:", result.airports);
       console.log(
         "Fetched flights:",
-        result.other_flights || result.best_flights || result.airports
+        result.other_flights || result.best_flights || result.airports,
       );
     } catch (error) {
       console.error("Error fetching flights:", error);
@@ -61,7 +55,6 @@ export const FlightProvider = ({ children }) => {
     }
   };
 
- 
   useEffect(() => {
     fetchFlights();
   }, [from, to, date]);
@@ -107,6 +100,5 @@ export const FlightProvider = ({ children }) => {
     </FlightContext.Provider>
   );
 };
-
 
 export const useFlights = () => useContext(FlightContext);

@@ -1,0 +1,29 @@
+
+services:
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: airkart-backend
+    env_file:
+      - ./Backend/.env
+    expose:
+      - "5000"
+    networks:
+      - airkart-network
+
+  frontend:
+    build:
+      context: ./Fronted
+      dockerfile: Dockerfile
+    container_name: airkart-frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      - backend
+    networks:
+      - airkart-network
+
+networks:
+  airkart-network:
+    driver: bridge
