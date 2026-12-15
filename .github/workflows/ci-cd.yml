@@ -10,13 +10,29 @@ on:
       - main
 
 jobs:
-  test:
-    name: Check Workflow
+  build:
+    name: Build Docker Images
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Display success message
-        run: echo "GitHub Actions is working!"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Backend
+          file: ./Backend/Dockerfile
+          push: false
+          tags: airkart-backend:latest
+
+      - name: Build Frontend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Fronted
+          file: ./Fronted/Dockerfile
+          push: false
+          tags: airkart-frontend:latest
