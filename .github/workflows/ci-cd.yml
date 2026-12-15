@@ -1,3 +1,4 @@
+
 name: Airkart CI/CD
 
 on:
@@ -9,9 +10,13 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
-    name: Build Docker Images
+    name: Build and Push Docker Images
     runs-on: ubuntu-latest
 
     steps:
@@ -21,18 +26,25 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Backend Image
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Backend Image
         uses: docker/build-push-action@v6
         with:
           context: ./Backend
           file: ./Backend/Dockerfile
-          push: false
-          tags: airkart-backend:latest
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/airkart-backend:latest
 
-      - name: Build Frontend Image
+      - name: Build and Push Frontend Image
         uses: docker/build-push-action@v6
         with:
           context: ./Fronted
           file: ./Fronted/Dockerfile
-          push: false
-          tags: airkart-frontend:latest
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/airkart-frontend:latest
