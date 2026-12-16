@@ -9,7 +9,7 @@ const About = () => {
         <h1 className="text-4xl font-bold text-center text-blue-700">About Airkart</h1>
 
         <p className="text-gray-700 text-lg">
-          Welcome to <span className="font-semibold text-blue-600">Airkart</span>, your trusted travel companion. From booking flights to managing your tickets, we provide a seamless and hassle-free flight booking experience for travelers worldwide.
+          Welcome to <span className="font-semibold text-blue-600">Airkart my friend</span>, your trusted travel companion. From booking flights to managing your tickets, we provide a seamless and hassle-free flight booking experience for travelers worldwide.
         </p>
 
         <div className="space-y-6">
