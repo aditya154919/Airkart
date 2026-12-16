@@ -80,7 +80,7 @@ const About = () => {
         </div>
 
         <p className=" px-2 mt-5 text-center">
-          Made by <span className="font-bold"> Aditya & Pradyuman❤️</span>
+          Made by <span className="font-bold"> Aditya</span>
         </p>
       </div>
     </div>
