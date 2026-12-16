@@ -1,4 +1,3 @@
-
 name: Airkart CI/CD
 
 on:
@@ -6,18 +5,19 @@ on:
     branches:
       - main
 
-  pull_request:
-    branches:
-      - main
-
 permissions:
   contents: read
   packages: write
+
+concurrency:
+  group: airkart-production
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build and Push Docker Images
     runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
       - name: Checkout repository
@@ -48,3 +48,18 @@ jobs:
           file: ./Fronted/Dockerfile
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/airkart-frontend:latest
+
+  deploy:
+    name: Deploy Airkart to EC2
+    needs: build
+    runs-on: self-hosted
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy application
+        run: |
+          cd /home/ubuntu/Airkart
+          docker compose pull
+          docker compose up -d
+          docker image prune -f
